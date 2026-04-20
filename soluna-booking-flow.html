@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soluna Booking Flow - Cost Transparency Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0f172a;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Researcher Controls */
+        .researcher-controls {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 24px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .controls-header {
+            font-size: 11px;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .controls-header::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: #ef4444;
+            border-radius: 50%;
+        }
+
+        .controls-content {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .version-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .version-label {
+            font-size: 12px;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .version-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .version-btn {
+            padding: 6px 12px;
+            background: #334155;
+            border: 2px solid #334155;
+            border-radius: 6px;
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .version-btn:hover {
+            background: #475569;
+        }
+
+        .version-btn.active {
+            background: transparent;
+            border-color: #10b981;
+            color: #10b981;
+        }
+
+        .current-version {
+            font-size: 12px;
+            color: #22c55e;
+        }
+
+        .quick-jump {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .quick-jump-btn {
+            padding: 4px 8px;
+            background: #334155;
+            border: 1px solid #475569;
+            border-radius: 4px;
+            color: #94a3b8;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-jump-btn:hover {
+            background: #475569;
+            color: #cbd5e1;
+        }
+
+        .quick-jump-label {
+            font-size: 11px;
+            color: #64748b;
+            align-self: center;
+        }
+
+        /* Main Container */
+        .container {
+            display: flex;
+            justify-content: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Phone Frame */
+        .phone-frame {
+            width: 100%;
+            max-width: 375px;
+            background: #000;
+            border-radius: 40px;
+            padding: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            aspect-ratio: 9/20;
+        }
+
+        .phone-content {
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            border-radius: 35px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-bar {
+            background: #f8f9fa;
+            padding: 8px 16px;
+            font-size: 12px;
+            border-bottom: 1px solid #e9ecef;
+            text-align: center;
+            color: #666;
+        }
+
+        .screen-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: none;
+        }
+
+        .screen-content.active {
+            display: block;
+        }
+
+        /* Shared Styles */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header-icon {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .page-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a202c;
+        }
+
+        /* Coach List Screen */
+        .search-bar {
+            background: #f0f4f8;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #a0aec0;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 12px;
+            margin-top: 16px;
+        }
+
+        .coach-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .coach-card:hover {
+            border-color: #e2e8f0;
+            background: #fff;
+        }
+
+        .coach-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .coach-info {
+            flex: 1;
+        }
+
+        .coach-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a202c;
+        }
+
+        .coach-pronouns {
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .coach-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .coach-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .coach-bio {
+            font-size: 13px;
+            color: #4a5568;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        .next-available {
+            font-size: 12px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .arrow-icon {
+            color: #cbd5e1;
+            font-size: 18px;
+        }
+
+        /* What to Expect Section */
+        .expectations-section {
+            background: #f0f4ff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .expectation-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 12px;
+        }
+
+        .expectation-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .expectation-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .expectation-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .expectation-content {
+            flex: 1;
+        }
+
+        .expectation-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 2px;
+        }
+
+        .expectation-description {
+            font-size: 12px;
+            color: #4a5568;
+            line-height: 1.4;
+        }
+
+        /* Coach Profile Screen */
+        .profile-card {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .coach-name-large {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 4px;
+        }
+
+        .coach-title {
+            font-size: 13px;
+            color: #667eea;
+            margin-bottom: 12px;
+        }
+
+        .coach-bio-large {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #4a5568;
+            margin-bottom: 16px;
+        }
+
+        .specialties {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .tag {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #4a5568;
+        }
+
+        .session-preview {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .session-label {
+            font-size: 11px;
+            color: #a0aec0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .session-duration {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 8px;
+        }
+
+        .session-description {
+            font-size: 13px;
+            color: #4a5568;
+            line-height: 1.5;
+        }
+
+        /* Funding/Trust Sections */
+        .funding-badge {
+            background: #f0f4ff;
+            border-left: 3px solid #667eea;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #4a5568;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        .trust-section {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 16px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #4a5568;
+        }
+
+        .trust-section-title {
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .trust-item {
+            margin-bottom: 10px;
+        }
+
+        .trust-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .trust-item strong {
+            color: #1a202c;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary {
+            background: #f0f4f8;
+            color: #4a5568;
+            flex: 1;
+        }
+
+        .btn-secondary:active {
+            background: #e2e8f0;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            flex: 2;
+        }
+
+        .btn-primary:active {
+            background: #5568d3;
+        }
+
+        .btn-full {
+            width: 100%;
+            background: #667eea;
+            color: white;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-full:active {
+            background: #5568d3;
+        }
+
+        /* Schedule Screen */
+        .calendar {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .calendar-month {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a202c;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .calendar-nav-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .day-header {
+            text-align: center;
+            font-size: 11px;
+            color: #a0aec0;
+            font-weight: 600;
+            padding: 8px 0;
+        }
+
+        .day-btn {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            cursor: pointer;
+            font-size: 12px;
+            color: #4a5568;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .day-btn:hover {
+            border-color: #cbd5e1;
+        }
+
+        .day-btn.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .day-btn.disabled {
+            color: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .time-slots {
+            margin-top: 16px;
+        }
+
+        .time-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 10px;
+        }
+
+        .time-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .time-btn {
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #4a5568;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .time-btn:hover {
+            border-color: #cbd5e1;
+        }
+
+        .time-btn.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        /* Chat Format Screen */
+        .format-options {
+            margin-bottom: 20px;
+        }
+
+        .format-option {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .format-option:hover {
+            border-color: #e2e8f0;
+        }
+
+        .format-option.selected {
+            background: #f0f4ff;
+            border-color: #667eea;
+        }
+
+        .format-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 4px;
+        }
+
+        .format-description {
+            font-size: 13px;
+            color: #4a5568;
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 320px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 12px;
+        }
+
+        .modal-text {
+            font-size: 13px;
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .modal-btn-secondary {
+            background: #f0f4f8;
+            color: #4a5568;
+        }
+
+        .modal-btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Confirmation Screen */
+        .confirmation-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .confirmation-label {
+            font-size: 11px;
+            color: #a0aec0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .confirmation-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 4px;
+        }
+
+        .confirmation-detail {
+            font-size: 12px;
+            color: #4a5568;
+        }
+
+        /* Thank You Screen */
+        .thank-you-content {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .thank-you-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .thank-you-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 8px;
+        }
+
+        .thank-you-message {
+            font-size: 13px;
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .next-steps {
+            background: #f0f4ff;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: left;
+            font-size: 12px;
+            color: #4a5568;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <!-- Researcher Controls -->
+    <div class="researcher-controls">
+        <div class="controls-header">Researcher Controls — not visible to participants</div>
+
+        <div class="controls-content">
+            <div class="version-group">
+                <span class="version-label">Profile version:</span>
+                <div class="version-buttons">
+                    <button class="version-btn active" onclick="switchVersion('A', this)">A<br><span style="font-size: 10px;">No info</span></button>
+                    <button class="version-btn" onclick="switchVersion('B', this)">B<br><span style="font-size: 10px;">Basic preview</span></button>
+                    <button class="version-btn" onclick="switchVersion('C', this)">C<br><span style="font-size: 10px;">Full preview</span></button>
+                </div>
+                <div class="current-version" id="currentVersion">Active: Version A — No info</div>
+            </div>
+        </div>
+
+        <div style="border-top: 1px solid #334155; padding-top: 12px;">
+            <span class="quick-jump-label">Quick jump:</span>
+            <div class="quick-jump">
+                <button class="quick-jump-btn" onclick="goToScreen('coach-list')">Coach List</button>
+                <button class="quick-jump-btn" onclick="goToScreen('profile')">Profile</button>
+                <button class="quick-jump-btn" onclick="goToScreen('schedule')">Schedule</button>
+                <button class="quick-jump-btn" onclick="goToScreen('format')">Chat Format</button>
+                <button class="quick-jump-btn" onclick="goToScreen('confirmation')">Confirmation</button>
+                <button class="quick-jump-btn" onclick="goToScreen('thank-you')">Thank You</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <div class="phone-frame">
+            <div class="phone-content">
+                <div class="status-bar">9:41</div>
+                <div class="screen-content active" id="screen-coach-list">
+                    <div class="header">
+                        <span class="header-icon">←</span>
+                        <span class="page-title">Find a Coach</span>
+                        <span class="header-icon">⋯</span>
+                    </div>
+
+                    <div class="search-bar">
+                        🔍 Search by name or topic
+                    </div>
+
+                    <div class="section-title">Available Coaches</div>
+
+                    <div class="coach-card" onclick="goToScreen('profile')">
+                        <div class="coach-row">
+                            <div class="coach-avatar">JL</div>
+                            <div class="coach-info">
+                                <div class="coach-name">Jordan Lee</div>
+                                <div class="coach-pronouns">they/them</div>
+                                <div class="coach-bio">I help students navigate stress ...</div>
+                                <div class="next-available">Next available: Thu 10:00am</div>
+                            </div>
+                            <div class="arrow-icon">›</div>
+                        </div>
+                    </div>
+
+                    <!-- What to Expect -->
+                    <div class="expectations-section">
+                        <div class="expectation-title">What to Expect</div>
+
+                        <div class="expectation-item">
+                            <div class="expectation-icon">⏱</div>
+                            <div class="expectation-content">
+                                <div class="expectation-label">30 minutes</div>
+                                <div class="expectation-description">Video call or text — your choice</div>
+                            </div>
+                        </div>
+
+                        <div class="expectation-item">
+                            <div class="expectation-icon">💬</div>
+                            <div class="expectation-content">
+                                <div class="expectation-label">Your first session</div>
+                                <div class="expectation-description">Your coach starts by asking what's been on your mind. No agenda required — you don't need to have it figured out.</div>
+                            </div>
+                        </div>
+
+                        <div class="expectation-item">
+                            <div class="expectation-icon">🔄</div>
+                            <div class="expectation-content">
+                                <div class="expectation-label">No commitment</div>
+                                <div class="expectation-description">After your session, you can reschedule, try a different coach, or stop anytime.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Screen -->
+                <div class="screen-content" id="screen-profile">
+                    <div class="header">
+                        <span class="header-icon" onclick="goToScreen('coach-list')">←</span>
+                        <span class="page-title">Coach Profile</span>
+                        <span class="header-icon">⋯</span>
+                    </div>
+
+                    <div class="profile-card">
+                        <div class="avatar-large">JL</div>
+                        <div class="coach-name-large">Jordan Lee</div>
+                        <div class="coach-title">Counseling graduate, CCPA certified</div>
+                        <div class="coach-bio-large">I specialize in helping students navigate stress, anxiety, and transitions. I believe every session is a chance to understand yourself better.</div>
+                        <div class="specialties">
+                            <span class="tag">Stress & Anxiety</span>
+                            <span class="tag">Life Transitions</span>
+                            <span class="tag">Self-esteem</span>
+                        </div>
+                    </div>
+
+                    <!-- Version-specific content -->
+                    <div id="versionContent"></div>
+
+                    <!-- Session Preview (constant) -->
+                    <div class="session-preview">
+                        <div class="session-label">Session Details</div>
+                        <div class="session-duration">45-minute sessions</div>
+                        <div class="session-description">One-on-one video sessions with Jordan. You set the schedule, pause anytime.</div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary">Message</button>
+                        <button class="btn btn-primary" onclick="checkAvailability()">Check Availability</button>
+                    </div>
+                </div>
+
+                <!-- Schedule Screen -->
+                <div class="screen-content" id="screen-schedule">
+                    <div class="header">
+                        <span class="header-icon" onclick="goToScreen('profile')">←</span>
+                        <span class="page-title">Schedule</span>
+                        <span class="header-icon">⋯</span>
+                    </div>
+
+                    <div style="margin-bottom: 16px; font-size: 13px; color: #4a5568;">
+                        <strong>Jordan Lee</strong> · Next available Thursday
+                    </div>
+
+                    <div class="calendar">
+                        <div class="calendar-header">
+                            <span class="calendar-month" id="calendarMonth">April 2026</span>
+                            <div class="calendar-nav">
+                                <button class="calendar-nav-btn" onclick="prevMonth()">‹</button>
+                                <button class="calendar-nav-btn" onclick="nextMonth()">›</button>
+                            </div>
+                        </div>
+
+                        <div class="calendar-days" id="calendarDays"></div>
+
+                        <div class="time-slots">
+                            <div class="time-label">Available times</div>
+                            <div class="time-grid" id="timeGrid"></div>
+                        </div>
+                    </div>
+
+                    <button class="btn-full" onclick="goToScreen('format')">Continue</button>
+                </div>
+
+                <!-- Chat Format Screen -->
+                <div class="screen-content" id="screen-format">
+                    <div class="header">
+                        <span class="header-icon" onclick="goToScreen('schedule')">←</span>
+                        <span class="page-title">How would you like to connect?</span>
+                        <span class="header-icon">⋯</span>
+                    </div>
+
+                    <div class="format-options">
+                        <div class="format-option" onclick="selectFormat('video')">
+                            <div class="format-title">📹 Video</div>
+                            <div class="format-description">Face-to-face conversation over video</div>
+                        </div>
+
+                        <div class="format-option selected" onclick="selectFormat('text')">
+                            <div class="format-title">💬 Text</div>
+                            <div class="format-description">Written conversation at your pace</div>
+                        </div>
+                    </div>
+
+                    <button class="btn-full" onclick="goToScreen('confirmation')">Review & Confirm</button>
+                </div>
+
+                <!-- Confirmation Screen -->
+                <div class="screen-content" id="screen-confirmation">
+                    <div class="header">
+                        <span class="header-icon" onclick="goToScreen('format')">←</span>
+                        <span class="page-title">Confirm Booking</span>
+                        <span class="header-icon">⋯</span>
+                    </div>
+
+                    <div class="confirmation-section">
+                        <div class="confirmation-label">Coach</div>
+                        <div class="confirmation-value">Jordan Lee</div>
+                        <div class="confirmation-detail">Counseling graduate, CCPA certified</div>
+                    </div>
+
+                    <div class="confirmation-section">
+                        <div class="confirmation-label">Session Details</div>
+                        <div class="confirmation-value" id="confirmDetails">45 minutes, Text</div>
+                        <div class="confirmation-detail" id="confirmDateTime">Thursday, April 25, 10:00 AM</div>
+                    </div>
+
+                    <div class="confirmation-section">
+                        <div class="confirmation-label">What to Expect</div>
+                        <div style="font-size: 12px; color: #4a5568; line-height: 1.6;">
+                            <div style="margin-bottom: 8px;">Your coach starts by asking what's been on your mind. No agenda required.</div>
+                            <div style="margin-bottom: 8px;">After this session, you can reschedule, try a different coach, or stop anytime.</div>
+                            <div>Completely free. No insurance, no copay.</div>
+                        </div>
+                    </div>
+
+                    <!-- Version C: Cost transparency on confirmation -->
+                    <div id="confirmationCostTransparency"></div>
+
+                    <button class="btn-full" onclick="goToScreen('thank-you')">Book the Session</button>
+                </div>
+
+                <!-- Thank You Screen -->
+                <div class="screen-content" id="screen-thank-you">
+                    <div class="thank-you-content">
+                        <div class="thank-you-icon">✓</div>
+                        <div class="thank-you-title">You're all set!</div>
+                        <div class="thank-you-message">Your session with Jordan Lee is scheduled for Thursday, April 25 at 10:00 AM</div>
+
+                        <div class="next-steps">
+                            <strong style="display: block; margin-bottom: 8px; color: #1a202c;">What happens next:</strong>
+                            <div style="margin-bottom: 6px;">📧 Check your email for a confirmation</div>
+                            <div style="margin-bottom: 6px;">⏰ We'll send a reminder 24 hours before</div>
+                            <div>💬 You can message Jordan anytime before your session</div>
+                        </div>
+
+                        <button class="btn-full" onclick="goToScreen('coach-list')" style="margin-top: 20px;">Back to Coaches</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cost Transparency Modal (for Version C) -->
+    <div class="modal-overlay" id="costModal">
+        <div class="modal-content">
+            <div class="modal-title">🔒 About This Service</div>
+            <div class="modal-text">
+                <div style="margin-bottom: 10px;">
+                    <strong>Who pays for this?</strong><br>
+                    This service is entirely free and funded by the state as a public mental health initiative for college students. No ads, no data harvesting.
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <strong>Who runs it?</strong><br>
+                    Soluna is operated by California Mental Health Services, a public health agency. We're not a startup—we're a government-backed service.
+                </div>
+                <div>
+                    <strong>Your privacy</strong><br>
+                    Your data stays with us. We don't sell information or share it with third parties.
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-primary" onclick="confirmCostTransparency()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentVersion = 'A';
+        let selectedDate = null;
+        let selectedTime = null;
+        let selectedFormat = 'text';
+        let currentMonth = 4; // April
+        let currentYear = 2026;
+
+        const versions = {
+            A: {
+                name: 'A',
+                label: 'No info',
+                desc: 'Version A — No info',
+                html: ''
+            },
+            B: {
+                name: 'B',
+                label: 'Basic preview',
+                desc: 'Version B — Basic preview',
+                html: `<div class="funding-badge">Free for students · State-funded mental health support</div>`
+            },
+            C: {
+                name: 'C',
+                label: 'Full preview',
+                desc: 'Version C — Full preview',
+                html: ``
+            }
+        };
+
+        function switchVersion(version, btn) {
+            currentVersion = version;
+            document.querySelectorAll('.version-btn').forEach(button => button.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('currentVersion').textContent = `Active: Version ${version} — ${versions[version].label}`;
+            updateProfileContent();
+        }
+
+        function updateProfileContent() {
+            document.getElementById('versionContent').innerHTML = versions[currentVersion].html;
+
+            // Add cost transparency to confirmation for all versions
+            const confirmationDiv = document.getElementById('confirmationCostTransparency');
+            if (currentVersion === 'B') {
+                confirmationDiv.innerHTML = `<div class="funding-badge">Free for students · State-funded mental health support</div>`;
+            } else {
+                confirmationDiv.innerHTML = '';
+            }
+        }
+
+        function goToScreen(screenId) {
+            document.querySelectorAll('.screen-content').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(`screen-${screenId}`).classList.add('active');
+        }
+
+        function checkAvailability() {
+            if (currentVersion === 'C') {
+                document.getElementById('costModal').classList.add('visible');
+            } else {
+                goToScreen('schedule');
+            }
+        }
+
+        function confirmCostTransparency() {
+            document.getElementById('costModal').classList.remove('visible');
+            goToScreen('schedule');
+        }
+
+        function selectFormat(format) {
+            selectedFormat = format;
+            document.querySelectorAll('.format-option').forEach(opt => opt.classList.remove('selected'));
+            event.target.closest('.format-option').classList.add('selected');
+        }
+
+        // Calendar functions
+        function renderCalendar() {
+            const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+            const firstDay = new Date(currentYear, currentMonth - 1, 1).getDay();
+            const calendarDays = document.getElementById('calendarDays');
+
+            // Days of week header
+            const daysOfWeek = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+            calendarDays.innerHTML = daysOfWeek.map(day => `<div class="day-header">${day}</div>`).join('');
+
+            // Empty cells for days before month starts
+            for (let i = 0; i < firstDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'day-btn disabled';
+                calendarDays.appendChild(emptyDay);
+            }
+
+            // Day buttons
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayBtn = document.createElement('button');
+                dayBtn.className = 'day-btn';
+                dayBtn.textContent = day;
+                dayBtn.onclick = () => selectDate(day);
+
+                if (day < 25) dayBtn.classList.add('disabled');
+
+                calendarDays.appendChild(dayBtn);
+            }
+
+            // Month name
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            document.getElementById('calendarMonth').textContent = `${monthNames[currentMonth - 1]} ${currentYear}`;
+        }
+
+        function selectDate(day) {
+            selectedDate = day;
+            document.querySelectorAll('.day-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+            renderTimeSlots(day);
+        }
+
+        function renderTimeSlots(day) {
+            const timeGrid = document.getElementById('timeGrid');
+            const slots = ['9:00 AM', '10:00 AM', '2:00 PM', '3:30 PM', '4:00 PM', '5:00 PM'];
+            timeGrid.innerHTML = slots.map(slot =>
+                `<button class="time-btn" onclick="selectTime('${slot}')">${slot}</button>`
+            ).join('');
+        }
+
+        function selectTime(time) {
+            selectedTime = time;
+            document.querySelectorAll('.time-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+        }
+
+        function prevMonth() {
+            if (currentMonth > 1) currentMonth--;
+            else { currentMonth = 12; currentYear--; }
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            if (currentMonth < 12) currentMonth++;
+            else { currentMonth = 1; currentYear++; }
+            renderCalendar();
+        }
+
+        // Initialize
+        renderCalendar();
+        updateProfileContent();
+        document.addEventListener('click', (e) => {
+            if (e.target.id === 'costModal') {
+                document.getElementById('costModal').classList.remove('visible');
+            }
+        });
+    </script>
+</body>
+</html>
